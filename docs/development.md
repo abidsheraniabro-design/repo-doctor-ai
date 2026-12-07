@@ -13,12 +13,13 @@
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python3 -m pytest -q
 ```
 
-`requests.txt` includes optional Bandit and Ruff. If a platform cannot install them, the app still
-works; those analyzers are skipped.
+`requirements-dev.txt` extends the runtime dependencies with pytest and the optional Bandit and
+Ruff adapters. If a platform cannot install Bandit or Ruff, the app still works; those analyzers
+are skipped.
 
 Run the API:
 

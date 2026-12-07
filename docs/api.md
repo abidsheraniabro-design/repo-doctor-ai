@@ -61,7 +61,7 @@ curl -F "file=@repository.zip" http://localhost:8000/api/scan/upload
 
 ## `POST /api/scan/self`
 
-Scans this deployment's own source tree. Disabled with `RD_ALLOW_SELF_SCAN=false`.
+Scans this deployment's own source tree. Disabled by default; set `RD_ALLOW_SELF_SCAN=true` to enable it.
 
 ## `GET /api/scans/{id}`
 

@@ -1,8 +1,11 @@
-.PHONY: install test typecheck build dev-backend dev-frontend docker clean
+.PHONY: install install-runtime test typecheck build dev-backend dev-frontend docker clean
 
 install:
-	cd backend && python3 -m pip install -r requirements.txt
+	cd backend && python3 -m pip install -r requirements-dev.txt
 	cd frontend && pnpm install
+
+install-runtime:
+	cd backend && python3 -m pip install -r requirements.txt
 
 test:
 	cd backend && python3 -m pytest -q

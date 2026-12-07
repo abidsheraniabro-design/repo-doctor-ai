@@ -241,6 +241,7 @@ Interactive docs: <http://localhost:8000/api/docs>. Full request/response exampl
 
 ```bash
 cd backend
+pip install -r requirements-dev.txt
 python3 -m pytest -q
 
 cd ../frontend
