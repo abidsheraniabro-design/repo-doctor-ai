@@ -43,8 +43,16 @@ def init_db(path: Path | None = None) -> None:
 init_db()
 
 
+_ID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+
+
 def new_scan_id() -> str:
-    return secrets.token_urlsafe(9)
+    token = secrets.token_urlsafe(9)
+    # The ID is passed as a positional argument to the CLI, so it must not start
+    # with "-" (argparse would read it as an option) or "_".
+    if token[0] in "-_":
+        token = secrets.choice(_ID_ALPHABET) + token[1:]
+    return token
 
 
 def save_scan(report: dict[str, Any], path: Path | None = None) -> str:

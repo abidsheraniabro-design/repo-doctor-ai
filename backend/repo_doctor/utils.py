@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .config import settings
 from .models import Issue, Severity
-from .sanitize import BINARY_SUFFIXES, redact_evidence
+from .sanitize import BINARY_SUFFIXES, redact_evidence, redact_text
 
 IGNORED_DIRS = {
     ".git", ".hg", ".svn", "node_modules", "vendor", "dist", "build", ".next",
@@ -168,8 +168,8 @@ def make_issue(
         id=issue_id(category, title, file, line),
         category=category,
         severity=severity,
-        title=title,
-        description=description,
+        title=redact_text(title),
+        description=redact_evidence(description, limit=500),
         remediation=remediation,
         file=file,
         line=line,

@@ -217,13 +217,15 @@ def pr_draft(report: dict[str, Any], fixes: list[dict[str, Any]], origin: str = 
 
 
 def create_issue(report: dict[str, Any], confirm: bool, origin: str = "") -> dict[str, Any]:
+    # Validate the report is linked to a GitHub repo first: a report that cannot
+    # be posted anywhere is a client error (400), regardless of server write config.
+    owner, name = _repo_parts(report)
     if not confirm:
         raise PermissionError("Creating a GitHub issue requires confirm=true.")
     if not settings.github_write_enabled:
         raise PermissionError(
             "GitHub writes are disabled. Set GITHUB_TOKEN and RD_GITHUB_WRITE=true on the server."
         )
-    owner, name = _repo_parts(report)
     draft = issue_draft(report, origin)
     url = f"https://api.github.com/repos/{owner}/{name}/issues"
     try:
