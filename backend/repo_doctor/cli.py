@@ -15,13 +15,11 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .config import settings
 from .database import cleanup_expired, get_scan, save_scan
 from .models import jsonable
 from .orchestrator import scan_github, scan_path, scan_zip
 from .report_generator import badge_svg, html_report, markdown_report
 from .repository_manager import RepositoryError
-from .security_analyzer import analyze_security  # noqa: F401  (public API compatibility)
 
 
 def _emit(text: str, output: str | None) -> None:

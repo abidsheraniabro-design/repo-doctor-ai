@@ -68,7 +68,6 @@ def test_workspace_is_removed_after_use():
 
 def test_zip_with_wrapper_folder_still_finds_manifests():
     import io
-    import json
     import zipfile
 
     from repo_doctor.models import jsonable

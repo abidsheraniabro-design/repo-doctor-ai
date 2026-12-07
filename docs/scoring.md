@@ -54,14 +54,26 @@ when installed, contributes E722/F841 findings.
 
 ### Maintainability
 
-Starts at 100 and subtracts:
+Starts at 100 and subtracts four density-based penalties. Each signal is measured against the
+repository's own size, so a large project is not punished for a handful of issues:
 
-- `(average complexity − 6) × 3`
-- 4 per long function
-- 3 per duplicated block
-- 2 per other maintainability finding
+| Signal | Full penalty | Tolerance |
+|---|---:|---|
+| Functions above the complexity threshold | 40 | 25% of functions |
+| Long functions | 25 | 15% of functions |
+| Duplicated lines | 20 | 10% of source lines |
+| Oversized files | 15 | 10% of source files |
 
-The penalty is capped at 75.
+```text
+penalty = 40 × min(1, complex_functions / functions / 0.25)
+        + 25 × min(1, long_functions / functions / 0.15)
+        + 20 × min(1, duplicated_lines / source_lines / 0.10)
+        + 15 × min(1, oversized_files / source_files / 0.10)
+maintainability = max(0, round(100 − penalty))
+```
+
+Average complexity is reported alongside the score for context, but the score uses only the
+fraction of functions that cross the threshold.
 
 ### Documentation
 

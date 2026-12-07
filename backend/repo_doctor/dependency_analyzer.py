@@ -11,7 +11,6 @@ import re
 import time
 import tomllib
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from pathlib import Path
 from typing import Any
 
 import httpx

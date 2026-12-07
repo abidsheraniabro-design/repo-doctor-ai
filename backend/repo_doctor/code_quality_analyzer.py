@@ -184,6 +184,8 @@ def _analyze_python(snapshot: Snapshot, info: FileInfo) -> dict[str, Any]:
 
 
 def _unused_python_imports(tree: ast.AST, text: str) -> list[tuple[str, int, str]]:
+    noqa_lines = {number for number, line in enumerate(text.splitlines(), 1)
+                  if "# noqa" in line.lower()}
     imported: list[tuple[str, int, str]] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -191,7 +193,8 @@ def _unused_python_imports(tree: ast.AST, text: str) -> list[tuple[str, int, str
                 if alias.name == "*":
                     continue
                 bound = alias.asname or alias.name.split(".")[0]
-                imported.append((bound, node.lineno, f"import {alias.name}"))
+                if node.lineno not in noqa_lines:
+                    imported.append((bound, node.lineno, f"import {alias.name}"))
         elif isinstance(node, ast.ImportFrom):
             if node.module == "__future__":
                 continue
@@ -200,7 +203,8 @@ def _unused_python_imports(tree: ast.AST, text: str) -> list[tuple[str, int, str
                     continue
                 bound = alias.asname or alias.name
                 statement = f"from {'.' * node.level}{node.module or ''} import {alias.name}"
-                imported.append((bound, node.lineno, statement))
+                if node.lineno not in noqa_lines:
+                    imported.append((bound, node.lineno, statement))
 
     used: set[str] = set()
     for node in ast.walk(tree):
@@ -230,7 +234,7 @@ def _js_import_names(body: str) -> list[str]:
     named = re.search(r"\{([^}]*)\}", body, re.S)
     if named:
         for piece in named.group(1).split(","):
-            piece = piece.strip()
+            piece = re.sub(r"^type\s+", "", piece.strip())
             if not piece:
                 continue
             names.append(piece.split(" as ")[-1].strip())
@@ -427,13 +431,23 @@ def analyze_quality(snapshot: Snapshot) -> dict[str, Any]:
 
     quality_penalty = min(60, len(quality_issues) * 4)
     quality_score = max(0, 100 - quality_penalty)
+
+    # Maintainability is a ratio, not a raw finding count: a large codebase with
+    # a handful of complex functions should not collapse to 25/100. Each signal
+    # is scaled against a documented tolerance so the score stays comparable
+    # between small and large repositories.
+    source_files = max(1, len(snapshot.sources()))
+    source_lines = max(1, sum(info.lines for info in snapshot.sources()))
+    complexity_findings = sum(1 for issue in maintainability_issues if "complexity" in issue.tags)
+    large_file_findings = sum(1 for issue in maintainability_issues if "large-file" in issue.tags)
+    total_functions = max(1, functions)
     maintainability_penalty = (
-        max(0, avg_complexity - 6) * 3
-        + large_functions * 4
-        + len(duplicate_issues) * 3
-        + max(0, len(maintainability_issues) - len(duplicate_issues) - large_functions) * 2
+        40 * min(1.0, complexity_findings / total_functions / 0.25)
+        + 25 * min(1.0, large_functions / total_functions / 0.15)
+        + 20 * min(1.0, duplicated_lines / source_lines / 0.10)
+        + 15 * min(1.0, large_file_findings / source_files / 0.10)
     )
-    maintainability_score = max(0, 100 - int(min(75, maintainability_penalty)))
+    maintainability_score = max(0, round(100 - maintainability_penalty))
 
     all_issues = quality_issues + maintainability_issues
     return {

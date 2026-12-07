@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 from repo_doctor.database import (cleanup_expired, get_scan, init_db,
                                   latest_for_repo, new_scan_id, save_scan)

@@ -28,7 +28,7 @@ from .database import cleanup_expired, get_scan, latest_for_repo, save_scan
 from .github_integration import (create_issue, github_status, issue_draft,
                                  pr_draft)
 from .models import jsonable
-from .orchestrator import scan_github, scan_path, scan_self, scan_zip
+from .orchestrator import scan_github, scan_self, scan_zip
 from .report_generator import (badge_markdown, badge_svg, download_name,
                                html_report, markdown_report)
 from .repository_manager import RepositoryError

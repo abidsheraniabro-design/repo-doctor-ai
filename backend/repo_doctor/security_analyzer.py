@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from .models import Issue
-from .repository_scanner import FileInfo, Snapshot
+from .repository_scanner import Snapshot
 from .sanitize import (GENERIC_ASSIGNMENT, SECRET_PATTERNS, fingerprint,
                        is_placeholder)
 from .utils import make_issue, relative
