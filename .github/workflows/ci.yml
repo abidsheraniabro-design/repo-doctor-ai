@@ -72,7 +72,7 @@ jobs:
       - name: Scan this repository
         working-directory: backend
         run: python -m repo_doctor.action --target .. --format markdown --output "$RUNNER_TEMP/repo-doctor-report.md" --offline --exclude samples/vulnerable-demo
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: repo-doctor-report
           path: ${{ runner.temp }}/repo-doctor-report.md
