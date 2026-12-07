@@ -1,0 +1,1 @@
+The demo intentionally lacks CI, tests, a license, a .gitignore and a lockfile.
